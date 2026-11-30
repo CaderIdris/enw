@@ -49,6 +49,8 @@ WITH data AS (
 		f_height.species = :species
 	AND
 		d_site.site_name IN (SELECT value FROM json_each(:sites))
+	AND
+		d_height.height_b >= f_surface.altitude
 ),
 grouped AS 
 (
@@ -71,7 +73,7 @@ SELECT
 	d.species,
 	d.device_name,
 	d.site_name,
-	ROUND(d.altitude + d.height, 1) AS height,
+	ROUND(d.height, 1) AS height,
 	d.altitude,
 	d.pressure_b,
 	d.pressure_t,

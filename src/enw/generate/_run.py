@@ -250,7 +250,7 @@ def gemma(config: EnwConfig, conn: sql.Connection) -> dict[str, str]:
                     "x": step_info["longitude"],
                     "y": step_info["latitude"],
                     "h_coord": config["CoordinateSystems"]["horizontal"][0],
-                    "z_coord": config["CoordinateSystems"]["vertical"][0],
+                    "z_coord": "m asl",
                     "z": height,
                     "dh_metres": True,
                     "dz_metres": True,
