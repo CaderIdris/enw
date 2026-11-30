@@ -242,7 +242,10 @@ def gemma(config: EnwConfig, conn: sql.Connection) -> dict[str, str]:
                 for k, v in species_uses.items()
             }
             sources = sources | {
-                f"{species_name}_{location}_{step:0{num_digits_steps}}": {
+                (
+                    f"{species_name}_{_species}_{location}"
+                    f"_{step:0{num_digits_steps}}"
+                ): {
                     "shape": "Cuboid",
                     "x": step_info["longitude"],
                     "y": step_info["latitude"],
@@ -279,7 +282,8 @@ def gemma(config: EnwConfig, conn: sql.Connection) -> dict[str, str]:
                     or_row |
                     {
                         "source": (
-                            f"{species_name}_{_species}_{step:0{num_digits_steps}}"
+                            f"{species_name}_{_species}_"
+                            f"{location}_{step:0{num_digits_steps}}"
                         ),
                         "species": (
                             f"{species_name}_{_species}_{step:0{num_digits_steps}}"
