@@ -47,6 +47,8 @@ WITH data AS (
 		UNIXEPOCH(:end_time) > f_height.m_time
 	AND
 		f_height.species = :species
+	AND
+		d_site.site_name IN (SELECT value FROM json_each(:sites))
 ),
 grouped AS 
 (
