@@ -62,7 +62,7 @@ def fields_expected_str() -> dict[str, str]:
     return {
         "Header": (
             "Output Requirements - Fields:\n"
-            "Name,Quantity,Species,Source,H-Grid,Z-Grid,T-Grid,BL Average?,"
+            "Name,Quantity,Species,Source,H-Grid,Z-Grid,T-Grid,BL Average,"
             "T Av Or Int,Av Time,# Av Times,Sync?,Across,Separate File,"
             "Output Format,Output Route,Output Group"
         ),

@@ -210,9 +210,11 @@ class Fields(NAMEIIIHeaderInputBlock):
         !!! warning
             Not currently implemented, will raise an error.
 
-        **BL Average?**
+        **BL Average**
 
         Average results over boundary layer depth.
+
+        (Incorrectly denoted as **BL Average?** in the documentation)
 
         _Accepted Values_
 
@@ -616,7 +618,7 @@ class FieldRow:
         bl_average : bool
             Average results over boundary layer depth?
 
-            Corresponds to **BL Average?**.
+            Corresponds to **BL Average**.
         t_av_or_int : str
             Time averaging or integrating?
 
