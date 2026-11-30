@@ -231,15 +231,14 @@ def gemma(config: EnwConfig, conn: sql.Connection) -> dict[str, str]:
 
             location = step_info["site_name"]
             height = step_info["height"]
-            height_str = str(height).replace(".", "")
             _species = step_info["species"]
 
             species_step = species_step | {
-                f"{k}_{_species}_{height_str}_{step:0{num_digits_steps}}": v
+                f"{k}_{_species}_{step:0{num_digits_steps}}": v
                 for k, v in species.items()
             }
             species_uses_step = species_uses_step | {
-                f"{k}_{_species}_{height_str}_{step:0{num_digits_steps}}": v
+                f"{k}_{_species}_{step:0{num_digits_steps}}": v
                 for k, v in species_uses.items()
             }
             sources = sources | {
@@ -257,8 +256,8 @@ def gemma(config: EnwConfig, conn: sql.Connection) -> dict[str, str]:
                     "dz": 20,
                     "angle": 0,
                     "source_strength": (
-                        f"{species_name}_{_species}_{height_str}"
-                        f"_{step:0{num_digits_steps}}" 
+                        f"{species_name}_{_species}"
+                        f"_{step:0{num_digits_steps}}"
                         f" {step_info["source_strength"]} g/s"
                     ),
                     "plume_rise": False,
@@ -280,10 +279,10 @@ def gemma(config: EnwConfig, conn: sql.Connection) -> dict[str, str]:
                     or_row |
                     {
                         "source": (
-                            f"{species_name}_{_species}_{height_str}_{step:0{num_digits_steps}}"
+                            f"{species_name}_{_species}_{step:0{num_digits_steps}}"
                         ),
                         "species": (
-                            f"{species_name}_{_species}_{height_str}_{step:0{num_digits_steps}}"
+                            f"{species_name}_{_species}_{step:0{num_digits_steps}}"
                         ),
                         "h_grid": next(iter(config["HorizontalGrid"])),
                         "z_grid": "VGrid1",
