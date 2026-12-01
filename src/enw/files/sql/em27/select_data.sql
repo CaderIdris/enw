@@ -40,7 +40,7 @@ WITH data AS (
 	WHERE
 		f_surface.qual_flag = 1
 	AND 
-		f_surface.altitude + height <= :height_limit
+		height <= :height_limit
 	AND
 		UNIXEPOCH(:start_time) <= f_height.m_time
 	AND
@@ -60,7 +60,8 @@ grouped AS
 		device_name,
 		SUM(Wp) AS SUM_Wp,
 		SUM(averaging_kernel) AS SUM_averaging_kernel,
-		SUM(Wp * averaging_kernel) AS SUM_product
+		SUM(Wp * averaging_kernel) AS SUM_product,
+		COUNT(averaging_kernel) as COUNT_heights
 	FROM
 		data
 	GROUP BY
@@ -82,7 +83,8 @@ SELECT
 	d.altitude,
 	AVG(d.azimuth) AS azimuth,
 	AVG(d.appSZA) AS appSZA,
-	ROUND(AVG((d.Wp * d.averaging_kernel) / grouped.SUM_product), 3) AS source_strength
+	ROUND(AVG((d.Wp * d.averaging_kernel) / grouped.SUM_product), 3) AS source_strength,
+	grouped.COUNT_heights
 FROM 
 	data as d
 LEFT JOIN
