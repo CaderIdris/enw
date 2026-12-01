@@ -189,7 +189,27 @@ def gemma(config: EnwConfig, conn: sql.Connection) -> dict[str, str]:
         agg_td = get_timedelta(config["Main"]["time_step"])
         num_tgrid_steps = ((split_by_td + max_age_td) // time_step_td) + 1
 
-        earliest = time - max_age_td
+        steps = select_data(
+            conn,
+            start_time=time,
+            end_time=end_time,
+            height_limit=config["GEMMA"]["Height"],
+            time_agg=agg_td,
+            sites=config["GEMMA"]["Sites"],
+            species=config["GEMMA"]["Species"]
+        )
+        if not steps:
+            continue
+
+        #INFO: EM27 data is only available in daylight, so the run starts at
+        # the latest release rather than the end of the split. The footprint
+        # integration has to end at the start of the run, otherwise NAME
+        # outputs nothing.
+        latest = max(
+            dt.datetime.strptime(step["datetime"], "%Y-%m-%d %H:%M:%S")
+            for step in steps
+        ) + agg_td
+        earliest = latest - split_by_td - max_age_td
 
         grids = {
             "TGridEnd": {
@@ -209,18 +229,6 @@ def gemma(config: EnwConfig, conn: sql.Connection) -> dict[str, str]:
         species_uses_step = {}
         sources = {}
         or_fields = {}
-
-        steps = select_data(
-            conn,
-            start_time=time,
-            end_time=end_time,
-            height_limit=config["GEMMA"]["Height"],
-            time_agg=agg_td,
-            sites=config["GEMMA"]["Sites"],
-            species=config["GEMMA"]["Species"]
-        )
-        if not steps:
-            continue
 
         times = {
             v: k
