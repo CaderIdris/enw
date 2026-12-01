@@ -50,7 +50,7 @@ WITH data AS (
 	AND
 		d_site.site_name IN (SELECT value FROM json_each(:sites))
 	AND
-		( d_height.height_b * 1000 ) >= f_surface.altitude
+		( d_height.height_t * 1000 ) > f_surface.altitude
 ),
 grouped AS 
 (
