@@ -249,7 +249,7 @@ def build_gemma(config: EnwConfig, output: Path) -> None:
         },
         "Sites": TEMP_GEMMA_SITE_NAME,
         "Species": TEMP_GEMMA_SPECIES,
-        "Height": 2000
+        "Height": 20000
     }
     config["GEMMA"]["Paths"]["SQL"].mkdir(exist_ok=True, parents=True)
     if not config["GEMMA"]["Paths"]["SQL"].exists():
