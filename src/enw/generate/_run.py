@@ -1,10 +1,10 @@
 """Generate run blocks."""
 import datetime as dt
-from typing import TYPE_CHECKING
+from typing import cast, TYPE_CHECKING
 
 import enw.block as block
 from enw.custom.em27 import select_data
-from enw.utils import get_timedelta, dt_to_name_string
+from enw.utils import get_timedelta, dt_to_name_string, logger
 
 if TYPE_CHECKING:
     import sqlite3 as sql
@@ -222,25 +222,38 @@ def gemma(config: EnwConfig, conn: sql.Connection) -> dict[str, str]:
         if not steps:
             continue
 
+        times = {
+            v: k
+            for k, v in
+            dict(
+                enumerate(sorted({step["datetime"] for step in steps}))
+            ).items()
+        }
+
         for step, step_info in enumerate(steps):
             end_time = dt.datetime.strptime(
                 step_info["datetime"],
                 "%Y-%m-%d %H:%M:%S"
             )
+            time_step = times[step_info["datetime"]]
             start_time = end_time + agg_td
 
             location = step_info["site_name"]
             height = step_info["height"]
             _species = step_info["species"]
-
-            species_step = species_step | {
-                f"{k}_{_species}_{step:0{num_digits_steps}}": v
-                for k, v in species.items()
-            }
-            species_uses_step = species_uses_step | {
-                f"{k}_{_species}_{step:0{num_digits_steps}}": v
-                for k, v in species_uses.items()
-            }
+            _height_counts = cast("int", step_info["COUNT_heights"])
+            for k, v in species.items():
+                _species_key = (
+                    f"{k}_{_species}_{time_step:0{num_digits_steps}}"
+                )
+                if _species_key in species_step:
+                    continue
+                species_step = species_step | {
+                    _species_key: v
+                }
+                species_uses_step = species_uses_step | {
+                    _species_key: species_uses[k]
+                }
             sources = sources | {
                 (
                     f"{species_name}_{_species}_{location}"
@@ -260,13 +273,13 @@ def gemma(config: EnwConfig, conn: sql.Connection) -> dict[str, str]:
                     "angle": 0,
                     "source_strength": (
                         f"{species_name}_{_species}"
-                        f"_{step:0{num_digits_steps}}"
+                        f"_{time_step:0{num_digits_steps}}"
                         f" {step_info["source_strength"]} g/s"
                     ),
                     "plume_rise": False,
                     "temperature": 0,
                     "volume_flow_rate": 0,
-                    "num_particles": 20000,
+                    "num_particles": 20000 // _height_counts,
                     "max_age": "infinity",
                     "top_hat": True,
                     "start_time": dt_to_name_string(start_time),
@@ -286,7 +299,7 @@ def gemma(config: EnwConfig, conn: sql.Connection) -> dict[str, str]:
                             f"{location}_{step:0{num_digits_steps}}"
                         ),
                         "species": (
-                            f"{species_name}_{_species}_{step:0{num_digits_steps}}"
+                            f"{species_name}_{_species}_{time_step:0{num_digits_steps}}"
                         ),
                         "h_grid": next(iter(config["HorizontalGrid"])),
                         "z_grid": "VGrid1",
